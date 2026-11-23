@@ -1,5 +1,6 @@
 import { CLINICS_RAW_URL } from '../config'
-import type { Clinic, ClinicCategory } from '../types'
+import type { AnimalType, Clinic, ClinicCategory } from '../types'
+import { ANIMAL_TYPES } from '../types'
 
 export interface ClinicsFile {
   updatedAt: string
@@ -7,6 +8,7 @@ export interface ClinicsFile {
 }
 
 const CATEGORIES = new Set<ClinicCategory>(['urgence', 'veterinaire'])
+const ANIMALS = new Set<AnimalType>(ANIMAL_TYPES)
 
 export async function hashText(text: string): Promise<string> {
   const data = new TextEncoder().encode(text)
@@ -16,7 +18,15 @@ export async function hashText(text: string): Promise<string> {
     .join('')
 }
 
-function normalizeClinic(value: unknown): Clinic | null {
+function normalizeAnimals(value: unknown): AnimalType[] {
+  if (!Array.isArray(value)) return []
+  return value.filter(
+    (item): item is AnimalType =>
+      typeof item === 'string' && ANIMALS.has(item as AnimalType),
+  )
+}
+
+export function normalizeClinic(value: unknown): Clinic | null {
   if (!value || typeof value !== 'object') return null
   const c = value as Record<string, unknown>
   const lat = typeof c.lat === 'number' ? c.lat : Number(c.lat)
@@ -41,6 +51,8 @@ function normalizeClinic(value: unknown): Clinic | null {
     email: typeof c.email === 'string' && c.email ? c.email : undefined,
     notes: typeof c.notes === 'string' && c.notes ? c.notes : undefined,
     category: c.category as ClinicCategory,
+    animals: normalizeAnimals(c.animals),
+    recommended: Boolean(c.recommended),
     lat,
     lng,
   }

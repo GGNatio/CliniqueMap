@@ -8,7 +8,7 @@ import {
 } from 'react-leaflet'
 import L from 'leaflet'
 import type { ClientLocation, Clinic, ClinicWithDistance } from '../types'
-import { CATEGORY_LABELS } from '../types'
+import { CATEGORY_LABELS, formatAnimals } from '../types'
 import { formatDistance } from '../lib/geo'
 import { formatDuration } from '../lib/routing'
 
@@ -124,8 +124,11 @@ export function MapView({
         >
           <Popup>
             <strong>{clinic.name}</strong>
+            {clinic.recommended ? ' ★' : ''}
             <br />
             {CATEGORY_LABELS[clinic.category]}
+            <br />
+            {formatAnimals(clinic.animals)}
             <br />
             {clinic.address}
             {clinic.phone && (

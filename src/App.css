@@ -660,6 +660,69 @@ select:focus {
   color: #1f5f8a;
 }
 
+.badge--recommended {
+  background: rgba(212, 160, 23, 0.18);
+  color: #8a6a10;
+}
+
+.badge--animals {
+  background: rgba(15, 95, 99, 0.1);
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+.clinic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.filters--animals {
+  margin-top: 6px;
+}
+
+.clinic-form__fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.clinic-form__fieldset legend {
+  padding: 0 4px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.check-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.86rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.check-pill--recommend {
+  width: 100%;
+}
+
+.check-pill input {
+  width: auto;
+}
+
 .distance {
   font-size: 0.8rem;
   font-weight: 600;

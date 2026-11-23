@@ -6,12 +6,18 @@ import type { GeocodeResult } from '../lib/geocode'
 import { formatDistance } from '../lib/geo'
 import { formatDuration } from '../lib/routing'
 import type {
+  AnimalType,
   ClientLocation,
   Clinic,
   ClinicCategory,
   ClinicWithDistance,
 } from '../types'
-import { CATEGORY_LABELS } from '../types'
+import {
+  ANIMAL_LABELS,
+  ANIMAL_TYPES,
+  CATEGORY_LABELS,
+  formatAnimals,
+} from '../types'
 import { AddressSearch } from './AddressSearch'
 import { ApiSettingsModal } from './ApiSettingsModal'
 import { ClinicForm } from './ClinicForm'
@@ -20,7 +26,19 @@ import { SyncBanner } from './SyncBanner'
 import { UpdateBanner } from './UpdateBanner'
 
 type Filter = 'all' | ClinicCategory
+type AnimalFilter = 'all' | AnimalType
 type Mode = 'search' | 'manage' | 'form'
+
+function ClinicTags({ clinic }: { clinic: Clinic }) {
+  return (
+    <div className="clinic-tags">
+      {clinic.recommended && (
+        <span className="badge badge--recommended">Recommandée</span>
+      )}
+      <span className="badge badge--animals">{formatAnimals(clinic.animals)}</span>
+    </div>
+  )
+}
 
 interface SidebarProps {
   client: ClientLocation | null
@@ -92,14 +110,25 @@ export function Sidebar({
   onInstallUpdate,
 }: SidebarProps) {
   const [filter, setFilter] = useState<Filter>('all')
+  const [animalFilter, setAnimalFilter] = useState<AnimalFilter>('all')
+  const [recommendedOnly, setRecommendedOnly] = useState(false)
   const [mode, setMode] = useState<Mode>('search')
   const [editing, setEditing] = useState<Clinic | null>(null)
   const [apiOpen, setApiOpen] = useState(false)
 
   const visible = useMemo(() => {
-    if (filter === 'all') return ranked
-    return ranked.filter((c) => c.category === filter)
-  }, [ranked, filter])
+    return ranked.filter((c) => {
+      if (filter !== 'all' && c.category !== filter) return false
+      if (
+        animalFilter !== 'all' &&
+        !(c.animals ?? []).includes(animalFilter)
+      ) {
+        return false
+      }
+      if (recommendedOnly && !c.recommended) return false
+      return true
+    })
+  }, [ranked, filter, animalFilter, recommendedOnly])
 
   function openCreate() {
     setEditing(null)
@@ -257,6 +286,7 @@ export function Sidebar({
                     </div>
                   </div>
                   <strong>{clinic.name}</strong>
+                  <ClinicTags clinic={clinic} />
                   <p>{clinic.address}</p>
                   {clinic.phone && <p className="muted">{clinic.phone}</p>}
                   {clinic.email && <p className="muted">{clinic.email}</p>}
@@ -306,6 +336,33 @@ export function Sidebar({
             ))}
           </div>
 
+          <div className="filters filters--animals">
+            <button
+              type="button"
+              data-active={animalFilter === 'all'}
+              onClick={() => setAnimalFilter('all')}
+            >
+              Tous animaux
+            </button>
+            {ANIMAL_TYPES.map((animal) => (
+              <button
+                key={animal}
+                type="button"
+                data-active={animalFilter === animal}
+                onClick={() => setAnimalFilter(animal)}
+              >
+                {ANIMAL_LABELS[animal]}
+              </button>
+            ))}
+            <button
+              type="button"
+              data-active={recommendedOnly}
+              onClick={() => setRecommendedOnly((v) => !v)}
+            >
+              Recommandées
+            </button>
+          </div>
+
           <div className="panel__header">
             <h2>{client ? 'Les plus proches' : 'Toutes les cliniques'}</h2>
             <span className="count">{visible.length}</span>
@@ -344,6 +401,7 @@ export function Sidebar({
                       )}
                     </div>
                     <strong>{clinic.name}</strong>
+                    <ClinicTags clinic={clinic} />
                     <p>{clinic.address}</p>
                     {clinic.phone && <p className="muted">{clinic.phone}</p>}
                     {clinic.email && <p className="muted">{clinic.email}</p>}

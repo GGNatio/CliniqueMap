@@ -1,4 +1,5 @@
 import type { Clinic } from '../types'
+import { normalizeClinic } from './clinicSync'
 
 const CLINICS_KEY = 'cliniquemap.clinics.v1'
 const REMOTE_HASH_KEY = 'cliniquemap.clinics.remoteHash'
@@ -7,8 +8,11 @@ export function loadClinics(): Clinic[] {
   try {
     const raw = localStorage.getItem(CLINICS_KEY)
     if (!raw) return []
-    const parsed = JSON.parse(raw) as Clinic[]
-    return Array.isArray(parsed) ? parsed : []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map(normalizeClinic)
+      .filter((c): c is Clinic => c !== null)
   } catch {
     return []
   }

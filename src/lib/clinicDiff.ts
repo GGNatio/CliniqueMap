@@ -15,6 +15,8 @@ function fingerprint(clinic: Clinic): string {
     email: clinic.email ?? '',
     notes: clinic.notes ?? '',
     category: clinic.category,
+    animals: [...(clinic.animals ?? [])].sort(),
+    recommended: Boolean(clinic.recommended),
     lat: clinic.lat,
     lng: clinic.lng,
   })

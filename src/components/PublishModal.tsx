@@ -1,6 +1,10 @@
 import { useEffect } from 'react'
 import type { ClinicsDiff } from '../lib/clinicDiff'
-import { CATEGORY_LABELS, type Clinic } from '../types'
+import {
+  CATEGORY_LABELS,
+  formatAnimals,
+  type Clinic,
+} from '../types'
 
 interface PublishModalProps {
   open: boolean
@@ -16,13 +20,19 @@ interface PublishModalProps {
 }
 
 function ClinicLine({ clinic }: { clinic: Clinic }) {
+  const extras = [
+    CATEGORY_LABELS[clinic.category],
+    formatAnimals(clinic.animals),
+    clinic.recommended ? 'Recommandée' : null,
+    clinic.address,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <li>
       <strong>{clinic.name}</strong>
-      <span className="muted">
-        {' '}
-        · {CATEGORY_LABELS[clinic.category]} · {clinic.address}
-      </span>
+      <span className="muted"> · {extras}</span>
     </li>
   )
 }

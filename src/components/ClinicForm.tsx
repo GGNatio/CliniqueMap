@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { geocodeAddress, suggestPlaces, type PlaceLookup } from '../lib/geocode'
 import type { ClinicInput } from '../hooks/useClinics'
-import type { Clinic, ClinicCategory } from '../types'
-import { CATEGORY_LABELS } from '../types'
+import type { AnimalType, Clinic, ClinicCategory } from '../types'
+import { ANIMAL_LABELS, ANIMAL_TYPES, CATEGORY_LABELS } from '../types'
 
 interface ClinicFormProps {
   initial?: Clinic | null
@@ -19,6 +19,12 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
   const [notes, setNotes] = useState(initial?.notes ?? '')
   const [category, setCategory] = useState<ClinicCategory>(
     initial?.category ?? 'urgence',
+  )
+  const [animals, setAnimals] = useState<AnimalType[]>(
+    initial?.animals ?? [],
+  )
+  const [recommended, setRecommended] = useState(
+    initial?.recommended ?? false,
   )
   const [lat, setLat] = useState(initial?.lat?.toString() ?? '')
   const [lng, setLng] = useState(initial?.lng?.toString() ?? '')
@@ -42,28 +48,40 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
     if (q.length < 3) {
       setSuggestions([])
       setLoadingSuggest(false)
+      setOpenSuggest(false)
       return
     }
 
+    let cancelled = false
     const timer = window.setTimeout(async () => {
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
       setLoadingSuggest(true)
+      setOpenSuggest(true)
+      setError(null)
       try {
         const results = await suggestPlaces(q, controller.signal)
-        if (!controller.signal.aborted) {
-          setSuggestions(results)
-          setOpenSuggest(true)
+        if (cancelled || controller.signal.aborted) return
+        setSuggestions(results)
+        setOpenSuggest(true)
+        if (!results.length) {
+          setInfo('Aucun résultat automatique. Continuez à la main ou affinez le nom.')
+        } else {
+          setInfo(null)
         }
       } catch (e) {
-        if ((e as Error).name !== 'AbortError') setSuggestions([])
+        if (cancelled || (e as Error).name === 'AbortError') return
+        setSuggestions([])
+        setOpenSuggest(false)
+        setError(e instanceof Error ? e.message : 'Erreur de recherche.')
       } finally {
-        if (!controller.signal.aborted) setLoadingSuggest(false)
+        if (!cancelled) setLoadingSuggest(false)
       }
-    }, 350)
+    }, 450)
 
     return () => {
+      cancelled = true
       window.clearTimeout(timer)
       abortRef.current?.abort()
     }
@@ -106,21 +124,29 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
       setError('Saisissez au moins 3 caractères pour rechercher la clinique.')
       return
     }
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setBusy(true)
+    setLoadingSuggest(true)
+    setOpenSuggest(true)
     try {
-      const results = await suggestPlaces(name)
-      if (!results.length) {
-        setError('Aucune clinique trouvée. Affinez le nom ou remplissez à la main.')
-        setSuggestions([])
-        return
-      }
+      const results = await suggestPlaces(name.trim(), controller.signal)
+      if (controller.signal.aborted) return
       setSuggestions(results)
       setOpenSuggest(true)
+      if (!results.length) {
+        setError('Aucune clinique trouvée. Affinez le nom ou remplissez à la main.')
+        return
+      }
       if (results.length === 1) applyPlace(results[0])
     } catch (e) {
+      if ((e as Error).name === 'AbortError') return
       setError(e instanceof Error ? e.message : 'Erreur de recherche.')
+      setSuggestions([])
     } finally {
       setBusy(false)
+      setLoadingSuggest(false)
     }
   }
 
@@ -158,6 +184,10 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
       setError('Localisez l’adresse ou saisissez des coordonnées valides.')
       return
     }
+    if (animals.length === 0) {
+      setError('Sélectionnez au moins un type d’animaux pris en charge.')
+      return
+    }
 
     onSubmit({
       name: name.trim(),
@@ -166,9 +196,19 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
       email: email.trim() || undefined,
       notes: notes.trim() || undefined,
       category,
+      animals,
+      recommended,
       lat: parsedLat,
       lng: parsedLng,
     })
+  }
+
+  function toggleAnimal(animal: AnimalType) {
+    setAnimals((prev) =>
+      prev.includes(animal)
+        ? prev.filter((a) => a !== animal)
+        : [...prev, animal],
+    )
   }
 
   return (
@@ -246,6 +286,31 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
             </option>
           ))}
         </select>
+      </label>
+
+      <fieldset className="clinic-form__fieldset">
+        <legend>Animaux pris en charge</legend>
+        <div className="check-grid">
+          {ANIMAL_TYPES.map((animal) => (
+            <label key={animal} className="check-pill">
+              <input
+                type="checkbox"
+                checked={animals.includes(animal)}
+                onChange={() => toggleAnimal(animal)}
+              />
+              {ANIMAL_LABELS[animal]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="check-pill check-pill--recommend">
+        <input
+          type="checkbox"
+          checked={recommended}
+          onChange={(e) => setRecommended(e.target.checked)}
+        />
+        Clinique recommandée (équipe connue / de confiance)
       </label>
 
       <label>

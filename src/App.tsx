@@ -83,9 +83,16 @@ export default function App() {
       durationMin: client ? durationsMin[clinic.id] : undefined,
     }))
 
-    if (!client) return withDistance
+    if (!client) {
+      return [...withDistance].sort(
+        (a, b) => Number(b.recommended) - Number(a.recommended),
+      )
+    }
 
     return [...withDistance].sort((a, b) => {
+      if (a.recommended !== b.recommended) {
+        return Number(b.recommended) - Number(a.recommended)
+      }
       if (
         a.durationMin != null &&
         b.durationMin != null &&

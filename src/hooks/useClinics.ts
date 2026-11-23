@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CLINICS_SYNC_INTERVAL_MS } from '../config'
 import { diffClinics, type ClinicsDiff } from '../lib/clinicDiff'
-import { fetchRemoteClinics, serializeClinicsFile } from '../lib/clinicSync'
+import {
+  fetchRemoteClinics,
+  normalizeClinic,
+  serializeClinicsFile,
+} from '../lib/clinicSync'
 import {
   fetchRemoteClinicsViaApi,
   loadGithubToken,
@@ -15,7 +19,7 @@ import {
   saveClinics,
   saveRemoteHash,
 } from '../lib/storage'
-import type { Clinic, ClinicCategory } from '../types'
+import type { AnimalType, Clinic, ClinicCategory } from '../types'
 
 export type ClinicInput = {
   name: string
@@ -24,6 +28,8 @@ export type ClinicInput = {
   email?: string
   notes?: string
   category: ClinicCategory
+  animals: AnimalType[]
+  recommended: boolean
   lat: number
   lng: number
 }
@@ -42,8 +48,11 @@ function loadRemoteSnapshot(): Clinic[] {
   try {
     const raw = localStorage.getItem(REMOTE_SNAPSHOT_KEY)
     if (!raw) return []
-    const parsed = JSON.parse(raw) as Clinic[]
-    return Array.isArray(parsed) ? parsed : []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map(normalizeClinic)
+      .filter((c): c is Clinic => c !== null)
   } catch {
     return []
   }
