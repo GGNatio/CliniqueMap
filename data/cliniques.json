@@ -1,225 +1,266 @@
 {
-  "updatedAt": "2026-11-16T10:05:38.725Z",
+  "updatedAt": "2026-11-30T13:13:48.150Z",
   "clinics": [
     {
+      "id": "52d42865-9f29-4e80-b26f-578fa17ffc63",
       "name": "Advetia",
       "address": "9 Avenue Louis Breguet, 78140, Vélizy-Villacoublay",
-      "category": "urgence",
-      "lat": 48.7802231,
-      "lng": 2.1891977,
-      "id": "52d42865-9f29-4e80-b26f-578fa17ffc63",
       "phone": "+33175459109",
-      "email": "contact@advetia.fr"
+      "email": "contact@advetia.fr",
+      "category": "urgence",
+      "animals": [
+        "petits_mammiferes",
+        "oiseaux",
+        "reptiles"
+      ],
+      "recommended": true,
+      "lat": 48.7802231,
+      "lng": 2.1891977
     },
     {
+      "id": "1942d78a-047e-4ee2-8440-83d152be17af",
       "name": "Nacologie",
       "address": "61 Rue Crozatier, 75012 Paris",
+      "phone": "01 87 66 23 91",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 48.8489936,
-      "lng": 2.3797035,
-      "id": "1942d78a-047e-4ee2-8440-83d152be17af",
-      "phone": "01 87 66 23 91"
+      "lng": 2.3797035
     },
     {
-      "name": "Clinique des marais",
-      "address": "545 Rte de Paris, 60600 Breuil-le-Vert",
-      "category": "veterinaire",
-      "lat": 49.3651356,
-      "lng": 2.4199925,
-      "id": "2bd710a2-6a2d-4608-be00-6f116cc48bce",
-      "phone": "03 44 77 19 05"
-    },
-    {
+      "id": "f2c80f8d-03e5-467e-9a68-b79abe1ab6d7",
       "name": "Ecole nationale de maison Alfort",
       "address": "7 quater, avenue du Général de Gaulle, 94700 Maisons-Alfort",
+      "phone": "01 43 96 72 72",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 48.8126455,
-      "lng": 2.4223282,
-      "id": "f2c80f8d-03e5-467e-9a68-b79abe1ab6d7",
-      "phone": "01 43 96 72 72"
+      "lng": 2.4223282
     },
     {
+      "id": "80664cba-0bd2-45df-9e35-56557d688191",
       "name": "Maison des urgences de Taverny",
       "address": "2 Rue Marguerite Perey, 95150 Taverny",
-      "category": "urgence",
-      "lat": 49.027639,
-      "lng": 2.2005858,
-      "id": "80664cba-0bd2-45df-9e35-56557d688191",
       "phone": "01 80 70 98 09",
-      "notes": "Ouvre à 20h en semaine (Lundi-Vendredi)\nOuvre à 14h le samedi\nOuvert 24/24h le dimanche"
+      "notes": "Ouvre à 20h en semaine (Lundi-Vendredi)\nOuvre à 14h le samedi\nOuvert 24/24h le dimanche",
+      "category": "urgence",
+      "animals": [],
+      "recommended": false,
+      "lat": 49.027639,
+      "lng": 2.2005858
     },
     {
+      "id": "387f945c-62cf-4421-8e71-478f4b9c6fda",
       "name": "Clinique de la gare",
       "address": "4 Rue René Echavidre, 95150 Taverny",
+      "phone": "01 39 95 20 99",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 49.0250265,
-      "lng": 2.2232615,
-      "id": "387f945c-62cf-4421-8e71-478f4b9c6fda",
-      "phone": "01 39 95 20 99"
+      "lng": 2.2232615
     },
     {
+      "id": "9712977b-fb24-4978-9f23-e9808fdc366c",
       "name": "CHV De meaux",
       "address": "35 Av. du Maréchal Joffre, 77100 Meaux",
+      "phone": "01 64 34 11 55",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 48.960159,
-      "lng": 2.8958906,
-      "id": "9712977b-fb24-4978-9f23-e9808fdc366c",
-      "phone": "01 64 34 11 55"
+      "lng": 2.8958906
     },
     {
+      "id": "1eadc39d-f8c6-4738-8f5d-bdac59cfd6f1",
       "name": "Centre Hospitalier École Vétérinaire UniLaSalle",
       "address": "1 rue des Mouettes, 76130 Mont Saint Aignan",
+      "phone": "02 79 18 34 00",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 49.4680479,
-      "lng": 1.0720892,
-      "id": "1eadc39d-f8c6-4738-8f5d-bdac59cfd6f1",
-      "phone": "02 79 18 34 00"
+      "lng": 1.0720892
     },
     {
+      "id": "710d6e06-dcf8-44c8-9a56-064831e0bbd2",
       "name": "Argos Spénac",
       "address": "100 Bd de la Tour-Maubourg, 75007 Paris",
+      "phone": "01 88 61 68 31",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.8535973,
-      "lng": 2.3093446,
-      "id": "710d6e06-dcf8-44c8-9a56-064831e0bbd2",
-      "phone": "01 88 61 68 31"
+      "lng": 2.3093446
     },
     {
+      "id": "3f31c97a-76f3-4c97-9465-98349feebdb2",
       "name": "Passion nac",
       "address": "24 Rue de Rungis, 75013 Paris",
+      "phone": "01 40 79 52 52",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.8218607,
-      "lng": 2.3442473,
-      "id": "3f31c97a-76f3-4c97-9465-98349feebdb2",
-      "phone": "01 40 79 52 52"
+      "lng": 2.3442473
     },
     {
+      "id": "d8d25265-7379-4ccc-8870-9dbd56b66e52",
       "name": "Vet In Paris",
       "address": "89 Rue du Faubourg Saint-Antoine, 75011 Paris",
+      "phone": "01 43 07 01 06",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.8521074,
-      "lng": 2.3756978,
-      "id": "d8d25265-7379-4ccc-8870-9dbd56b66e52",
-      "phone": "01 43 07 01 06"
+      "lng": 2.3756978
     },
     {
+      "id": "e8797335-772b-4411-8196-6217122bc734",
       "name": "Caduvet",
       "address": "57 Rue Salvador Allende, 59120 Loos",
       "phone": "03 61 58 23 90",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 50.6026316,
-      "lng": 3.044846,
-      "id": "e8797335-772b-4411-8196-6217122bc734"
+      "lng": 3.044846
     },
     {
+      "id": "47152ba0-eebf-4912-a239-0d97b85a7ba9",
       "name": "DocNAC",
       "address": "89 Rue du Molinel, 59700 Marcq-en-Barœul",
       "phone": "03 20 72 16 40",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 50.6860014,
-      "lng": 3.1143572,
-      "id": "47152ba0-eebf-4912-a239-0d97b85a7ba9"
+      "lng": 3.1143572
     },
     {
+      "id": "6a7bf948-8462-431b-bf76-76abc329b550",
       "name": "Clinique Vétérinaire Calluna",
       "address": "2 Bd Stanislas Girardin, 76140 Le Petit-Quevilly",
       "phone": "02 35 63 13 36",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 49.4125387,
-      "lng": 1.071692,
-      "id": "6a7bf948-8462-431b-bf76-76abc329b550"
+      "lng": 1.071692
     },
     {
+      "id": "33eef231-9ad6-4ec6-884c-2a0056ee9bec",
       "name": "Exotic Clinic",
       "address": "38 rue Arqueil, 77176 Nandy",
       "phone": "01 64 41 93 23",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 48.5800281,
-      "lng": 2.5620751,
-      "id": "33eef231-9ad6-4ec6-884c-2a0056ee9bec"
+      "lng": 2.5620751
     },
     {
+      "id": "1a1218f6-53b0-4ccf-8cfb-8ad2e3a566ca",
       "name": "Clinique vétérinaire des Halles",
       "address": "28 Rue du Faubourg-de-Saverne, 67000 Strasbourg",
       "phone": "03 88 32 33 32",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.5862078,
-      "lng": 7.7398973,
-      "id": "1a1218f6-53b0-4ccf-8cfb-8ad2e3a566ca"
+      "lng": 7.7398973
     },
     {
+      "id": "b7d86c93-4db3-4644-841e-8e5933642c98",
       "name": "LC Vet",
       "address": "15 Quai des Alpes, 67000 Strasbourg",
       "phone": "03 88 10 05 00",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.5753235,
-      "lng": 7.7595461,
-      "id": "b7d86c93-4db3-4644-841e-8e5933642c98"
+      "lng": 7.7595461
     },
     {
+      "id": "835df2bf-c71a-4024-90e0-5ef7de74aaa2",
       "name": "Clinique Vétérinaire VETONAC",
       "address": "4 Rue Jacquard, 54500 Vandœuvre-lès-Nancy",
       "phone": "03 83 53 67 07",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 48.654744,
-      "lng": 6.178217,
-      "id": "835df2bf-c71a-4024-90e0-5ef7de74aaa2"
+      "lng": 6.178217
     },
     {
+      "id": "5570eeb8-8d29-4a28-8478-8e243af9b841",
       "name": "L'arche des NAC",
       "address": "20 Rue Lavoisier, 95300, Pontoise",
       "phone": "+33182310782",
       "email": "contact@archedesnac.com",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 49.0430314,
-      "lng": 2.0805131,
-      "id": "5570eeb8-8d29-4a28-8478-8e243af9b841"
+      "lng": 2.0805131
     },
     {
+      "id": "630c962b-357e-42b6-92c8-5c2170ecfb27",
       "name": "Clinique Vétérinaire de Courtais",
       "address": "10 Boulevard Émile Chauvat, 03000, Moulins",
       "phone": "04 70 46 71 23",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 46.5656152,
-      "lng": 3.3379799,
-      "id": "630c962b-357e-42b6-92c8-5c2170ecfb27"
+      "lng": 3.3379799
     },
     {
+      "id": "eaf133d6-f7ee-4464-b5d2-975ce698af00",
       "name": "EXOTICA Vétérinaires",
       "address": "4 Rue Caroline Aigle, 33185, Le Haillan",
       "phone": "+33 5 56 36 92 35",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 44.8582624,
-      "lng": -0.6853515,
-      "id": "eaf133d6-f7ee-4464-b5d2-975ce698af00"
+      "lng": -0.6853515
     },
     {
+      "id": "b33b1e1e-e0ee-4519-abba-15eed76de891",
       "name": "Only Vet",
       "address": "Rue Jean Zay, 69800, Saint-Priest",
       "phone": "+33 4 81 09 18 40",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 45.7057705,
-      "lng": 4.9122142,
-      "id": "b33b1e1e-e0ee-4519-abba-15eed76de891"
+      "lng": 4.9122142
     },
     {
+      "id": "1bc720d4-01f1-41f6-a50d-481a0bfa0e57",
       "name": "Centre hospitalier vétérinaire Languedocia",
       "address": "470 Rue Favre de Saint-Castor, 34080 Montpellier",
       "phone": "04 67 75 14 44",
       "category": "urgence",
+      "animals": [],
+      "recommended": false,
       "lat": 43.6186738,
-      "lng": 3.8250402,
-      "id": "1bc720d4-01f1-41f6-a50d-481a0bfa0e57"
+      "lng": 3.8250402
     },
     {
+      "id": "b29fb2e5-802d-4752-87d2-e37a1db7ca95",
       "name": "Clinique Vétérinaire Ric et Rac",
       "address": "1266 Av. du Campon, 06110 Le Cannet",
       "phone": "+33493453400",
       "email": "contact@ricetrac.fr",
       "category": "veterinaire",
+      "animals": [],
+      "recommended": false,
       "lat": 43.570813,
-      "lng": 7.0140014,
-      "id": "b29fb2e5-802d-4752-87d2-e37a1db7ca95"
+      "lng": 7.0140014
     }
   ]
 }
