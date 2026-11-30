@@ -100,7 +100,11 @@ export async function fetchRemoteClinics(): Promise<{
   const url = `${CLINICS_RAW_URL}?t=${Date.now()}`
   const response = await fetch(url, {
     cache: 'no-store',
-    headers: { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      'Cache-Control': 'no-cache',
+      Pragma: 'no-cache',
+    },
   })
 
   if (response.status === 404) {

@@ -169,6 +169,7 @@ export function Sidebar({
       <SyncBanner
         status={syncStatus}
         onSync={onSyncClinics}
+        onForceSync={onForceSyncClinics}
         onPublish={onOpenPublish}
       />
 

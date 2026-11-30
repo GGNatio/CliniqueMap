@@ -118,10 +118,14 @@ export function useClinics() {
 
   const syncFromGitHub = useCallback(
     async (opts?: { silent?: boolean; force?: boolean }) => {
+      const hasBaseline =
+        remoteSnapshotRef.current.length > 0 || Boolean(loadRemoteHash())
       const hasLocalChanges = () =>
         diffClinics(clinicsRef.current, remoteSnapshotRef.current).hasChanges
 
-      if (hasLocalChanges() && !opts?.force) {
+      // Sans baseline (1er sync / snapshot manquant), ne pas bloquer la lecture GitHub.
+      // Sinon on resterait coincé en « modifs locales » à vie sur les PC lecture seule.
+      if (hasBaseline && hasLocalChanges() && !opts?.force) {
         if (!opts?.silent) setSyncStatus({ type: 'local-changes' })
         return { changed: false, skipped: true }
       }
@@ -131,19 +135,22 @@ export function useClinics() {
         const { file, hash } = await fetchRemoteClinics()
 
         // Re-check après le réseau : ne jamais écraser un ajout local en cours
-        if (hasLocalChanges() && !opts?.force) {
+        if (hasBaseline && hasLocalChanges() && !opts?.force) {
           setSyncStatus({ type: 'local-changes' })
           return { changed: false, skipped: true }
         }
 
         const previous = loadRemoteHash()
         if (previous === hash) {
-          setRemoteSnapshot(file.clinics)
-          saveRemoteSnapshot(file.clinics)
-          if (!opts?.silent) {
-            setSyncStatus(
-              hasLocalChanges() ? { type: 'local-changes' } : { type: 'uptodate' },
-            )
+          // Remote inchangé : réaligner clinics + snapshot ensemble.
+          // (Avant on mettait à jour le snapshot seul → faux « local-changes »
+          //  et plus aucune sync ensuite, typique des PC en lecture.)
+          if (opts?.force || !hasBaseline || !hasLocalChanges()) {
+            const drifted = diffClinics(clinicsRef.current, file.clinics).hasChanges
+            if (drifted || opts?.force || !hasBaseline) {
+              markRemoteApplied(file.clinics, hash)
+            }
+            if (!opts?.silent) setSyncStatus({ type: 'uptodate' })
           }
           return { changed: false }
         }
@@ -156,7 +163,7 @@ export function useClinics() {
         return { changed: false, error: message }
       }
     },
-    [applyRemote],
+    [applyRemote, markRemoteApplied],
   )
 
   useEffect(() => {

@@ -3,10 +3,16 @@ import type { ClinicsSyncStatus } from '../hooks/useClinics'
 interface SyncBannerProps {
   status: ClinicsSyncStatus
   onSync: () => void
+  onForceSync?: () => void
   onPublish: () => void
 }
 
-export function SyncBanner({ status, onSync, onPublish }: SyncBannerProps) {
+export function SyncBanner({
+  status,
+  onSync,
+  onForceSync,
+  onPublish,
+}: SyncBannerProps) {
   if (status.type === 'updated') {
     return (
       <div className="sync-banner sync-banner--updated" role="status">
@@ -33,6 +39,22 @@ export function SyncBanner({ status, onSync, onPublish }: SyncBannerProps) {
         <button type="button" onClick={onPublish}>
           Centraliser
         </button>
+        {onForceSync && (
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                confirm(
+                  'Écraser les cliniques de ce PC avec la version GitHub ?',
+                )
+              ) {
+                onForceSync()
+              }
+            }}
+          >
+            Télécharger
+          </button>
+        )}
       </div>
     )
   }
