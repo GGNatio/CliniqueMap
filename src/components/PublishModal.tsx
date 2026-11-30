@@ -3,6 +3,7 @@ import type { ClinicsDiff } from '../lib/clinicDiff'
 import {
   CATEGORY_LABELS,
   formatAnimals,
+  formatServices,
   type Clinic,
 } from '../types'
 
@@ -23,6 +24,7 @@ function ClinicLine({ clinic }: { clinic: Clinic }) {
   const extras = [
     CATEGORY_LABELS[clinic.category],
     formatAnimals(clinic.animals),
+    formatServices(clinic.services) || null,
     clinic.recommended ? 'Recommandée' : null,
     clinic.address,
   ]
@@ -130,10 +132,26 @@ export function PublishModal({
               <section className="diff-block diff-block--modified">
                 <h3>Modifié ({diff.modified.length})</h3>
                 <ul>
-                  {diff.modified.map(({ before, after }) => (
-                    <li key={after.id}>
+                  {diff.modified.map(({ before, after, changes }) => (
+                    <li key={after.id} className="diff-modified">
                       <strong>{after.name}</strong>
-                      <span className="muted"> (était : {before.name})</span>
+                      {before.name !== after.name && (
+                        <span className="muted"> (était : {before.name})</span>
+                      )}
+                      {changes.length > 0 && (
+                        <ul className="diff-fields">
+                          {changes.map((change) => (
+                            <li key={change.field}>
+                              <span className="diff-fields__label">
+                                {change.label}
+                              </span>
+                              <span className="muted">{change.before}</span>
+                              <span aria-hidden> → </span>
+                              <span>{change.after}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>

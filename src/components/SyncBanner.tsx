@@ -24,6 +24,17 @@ export function SyncBanner({
     )
   }
 
+  if (status.type === 'merged') {
+    return (
+      <div className="sync-banner sync-banner--updated" role="status">
+        <span>
+          Distant fusionné — vos modifs locales sont conservées (
+          {status.count} clinique{status.count > 1 ? 's' : ''})
+        </span>
+      </div>
+    )
+  }
+
   if (status.type === 'checking') {
     return (
       <div className="sync-banner" role="status">

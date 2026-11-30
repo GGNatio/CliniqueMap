@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CLINICS_SYNC_INTERVAL_MS } from '../config'
-import { diffClinics, type ClinicsDiff } from '../lib/clinicDiff'
+import {
+  diffClinics,
+  mergeClinics,
+  type ClinicsDiff,
+} from '../lib/clinicDiff'
 import {
   fetchRemoteClinics,
   normalizeClinic,
@@ -19,7 +23,12 @@ import {
   saveClinics,
   saveRemoteHash,
 } from '../lib/storage'
-import type { AnimalType, Clinic, ClinicCategory } from '../types'
+import type {
+  AnimalType,
+  Clinic,
+  ClinicCategory,
+  ClinicService,
+} from '../types'
 
 export type ClinicInput = {
   name: string
@@ -29,6 +38,7 @@ export type ClinicInput = {
   notes?: string
   category: ClinicCategory
   animals: AnimalType[]
+  services: ClinicService[]
   recommended: boolean
   lat: number
   lng: number
@@ -40,6 +50,7 @@ export type ClinicsSyncStatus =
   | { type: 'updated'; count: number }
   | { type: 'uptodate' }
   | { type: 'local-changes' }
+  | { type: 'merged'; count: number }
   | { type: 'error'; message: string }
 
 const REMOTE_SNAPSHOT_KEY = 'cliniquemap.clinics.remoteSnapshot'
@@ -123,39 +134,73 @@ export function useClinics() {
       const hasLocalChanges = () =>
         diffClinics(clinicsRef.current, remoteSnapshotRef.current).hasChanges
 
-      // Sans baseline (1er sync / snapshot manquant), ne pas bloquer la lecture GitHub.
-      // Sinon on resterait coincé en « modifs locales » à vie sur les PC lecture seule.
-      if (hasBaseline && hasLocalChanges() && !opts?.force) {
-        if (!opts?.silent) setSyncStatus({ type: 'local-changes' })
-        return { changed: false, skipped: true }
-      }
-
       if (!opts?.silent) setSyncStatus({ type: 'checking' })
       try {
         const { file, hash } = await fetchRemoteClinics()
+        const previous = loadRemoteHash()
+        const dirty = hasLocalChanges()
 
-        // Re-check après le réseau : ne jamais écraser un ajout local en cours
-        if (hasBaseline && hasLocalChanges() && !opts?.force) {
-          setSyncStatus({ type: 'local-changes' })
-          return { changed: false, skipped: true }
+        // Force : écrase tout avec le distant
+        if (opts?.force || !hasBaseline) {
+          applyRemote(file.clinics, hash)
+          return { changed: true }
         }
 
-        const previous = loadRemoteHash()
+        // Remote inchangé
         if (previous === hash) {
-          // Remote inchangé : réaligner clinics + snapshot ensemble.
-          // (Avant on mettait à jour le snapshot seul → faux « local-changes »
-          //  et plus aucune sync ensuite, typique des PC en lecture.)
-          if (opts?.force || !hasBaseline || !hasLocalChanges()) {
-            const drifted = diffClinics(clinicsRef.current, file.clinics).hasChanges
-            if (drifted || opts?.force || !hasBaseline) {
-              markRemoteApplied(file.clinics, hash)
-            }
+          if (!dirty) {
+            const drifted = diffClinics(
+              clinicsRef.current,
+              file.clinics,
+            ).hasChanges
+            if (drifted) markRemoteApplied(file.clinics, hash)
             if (!opts?.silent) setSyncStatus({ type: 'uptodate' })
+          } else if (!opts?.silent) {
+            setSyncStatus({ type: 'local-changes' })
           }
           return { changed: false }
         }
-        applyRemote(file.clinics, hash)
-        return { changed: true }
+
+        // Remote a changé + pas d’édits locaux → appliquer
+        if (!dirty) {
+          applyRemote(file.clinics, hash)
+          return { changed: true }
+        }
+
+        // Remote a changé + édits locaux → fusion 3 voies
+        const merged = mergeClinics(
+          clinicsRef.current,
+          file.clinics,
+          remoteSnapshotRef.current,
+        )
+        setClinics(merged.clinics)
+        setRemoteSnapshot(file.clinics)
+        saveRemoteSnapshot(file.clinics)
+        saveRemoteHash(hash)
+
+        const stillDirty = diffClinics(merged.clinics, file.clinics).hasChanges
+        if (merged.pulledRemote) {
+          setSyncStatus({ type: 'merged', count: merged.clinics.length })
+          if (appliedToastTimer.current) {
+            window.clearTimeout(appliedToastTimer.current)
+          }
+          appliedToastTimer.current = window.setTimeout(() => {
+            setSyncStatus(
+              stillDirty ? { type: 'local-changes' } : { type: 'uptodate' },
+            )
+          }, 5000)
+        } else if (!opts?.silent) {
+          setSyncStatus(
+            stillDirty ? { type: 'local-changes' } : { type: 'uptodate' },
+          )
+        }
+
+        // Si après merge plus rien ne diffère du remote, aligner
+        if (!stillDirty) {
+          markRemoteApplied(file.clinics, hash)
+        }
+
+        return { changed: merged.pulledRemote, merged: true }
       } catch (e) {
         const message =
           e instanceof Error ? e.message : 'Erreur de synchronisation.'

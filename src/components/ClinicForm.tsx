@@ -1,8 +1,19 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { geocodeAddress, suggestPlaces, type PlaceLookup } from '../lib/geocode'
 import type { ClinicInput } from '../hooks/useClinics'
-import type { AnimalType, Clinic, ClinicCategory } from '../types'
-import { ANIMAL_LABELS, ANIMAL_TYPES, CATEGORY_LABELS } from '../types'
+import type {
+  AnimalType,
+  Clinic,
+  ClinicCategory,
+  ClinicService,
+} from '../types'
+import {
+  ANIMAL_LABELS,
+  ANIMAL_TYPES,
+  CATEGORY_LABELS,
+  CLINIC_SERVICES,
+  SERVICE_LABELS,
+} from '../types'
 
 interface ClinicFormProps {
   initial?: Clinic | null
@@ -22,6 +33,9 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
   )
   const [animals, setAnimals] = useState<AnimalType[]>(
     initial?.animals ?? [],
+  )
+  const [services, setServices] = useState<ClinicService[]>(
+    initial?.services ?? [],
   )
   const [recommended, setRecommended] = useState(
     initial?.recommended ?? false,
@@ -197,6 +211,7 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
       notes: notes.trim() || undefined,
       category,
       animals,
+      services,
       recommended,
       lat: parsedLat,
       lng: parsedLng,
@@ -208,6 +223,14 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
       prev.includes(animal)
         ? prev.filter((a) => a !== animal)
         : [...prev, animal],
+    )
+  }
+
+  function toggleService(service: ClinicService) {
+    setServices((prev) =>
+      prev.includes(service)
+        ? prev.filter((s) => s !== service)
+        : [...prev, service],
     )
   }
 
@@ -299,6 +322,22 @@ export function ClinicForm({ initial, onSubmit, onCancel }: ClinicFormProps) {
                 onChange={() => toggleAnimal(animal)}
               />
               {ANIMAL_LABELS[animal]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="clinic-form__fieldset">
+        <legend>Services</legend>
+        <div className="check-grid">
+          {CLINIC_SERVICES.map((service) => (
+            <label key={service} className="check-pill">
+              <input
+                type="checkbox"
+                checked={services.includes(service)}
+                onChange={() => toggleService(service)}
+              />
+              {SERVICE_LABELS[service]}
             </label>
           ))}
         </div>

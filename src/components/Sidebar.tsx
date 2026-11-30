@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ClinicInput, ClinicsSyncStatus } from '../hooks/useClinics'
 import type { UpdateStatus } from '../hooks/useUpdater'
 import type { ClinicsDiff } from '../lib/clinicDiff'
@@ -10,32 +10,40 @@ import type {
   ClientLocation,
   Clinic,
   ClinicCategory,
+  ClinicService,
   ClinicWithDistance,
 } from '../types'
 import {
   ANIMAL_LABELS,
   ANIMAL_TYPES,
   CATEGORY_LABELS,
+  CLINIC_SERVICES,
+  SERVICE_LABELS,
   formatAnimals,
+  formatServices,
 } from '../types'
 import { AddressSearch } from './AddressSearch'
 import { ApiSettingsModal } from './ApiSettingsModal'
+import { ClinicCardActions } from './ClinicCardActions'
 import { ClinicForm } from './ClinicForm'
 import { PublishModal } from './PublishModal'
 import { SyncBanner } from './SyncBanner'
 import { UpdateBanner } from './UpdateBanner'
 
 type Filter = 'all' | ClinicCategory
-type AnimalFilter = 'all' | AnimalType
 type Mode = 'search' | 'manage' | 'form'
 
 function ClinicTags({ clinic }: { clinic: Clinic }) {
+  const services = formatServices(clinic.services)
   return (
     <div className="clinic-tags">
       {clinic.recommended && (
         <span className="badge badge--recommended">Recommandée</span>
       )}
       <span className="badge badge--animals">{formatAnimals(clinic.animals)}</span>
+      {services ? (
+        <span className="badge badge--services">{services}</span>
+      ) : null}
     </div>
   )
 }
@@ -61,6 +69,7 @@ interface SidebarProps {
   onPickAddress: (result: GeocodeResult) => void
   onClearClient: () => void
   onSelect: (id: string) => void
+  onVisibleChange: (clinics: ClinicWithDistance[]) => void
   onAdd: (input: ClinicInput) => void
   onUpdate: (id: string, input: ClinicInput) => void
   onRemove: (id: string) => void
@@ -96,6 +105,7 @@ export function Sidebar({
   onPickAddress,
   onClearClient,
   onSelect,
+  onVisibleChange,
   onAdd,
   onUpdate,
   onRemove,
@@ -110,25 +120,68 @@ export function Sidebar({
   onInstallUpdate,
 }: SidebarProps) {
   const [filter, setFilter] = useState<Filter>('all')
-  const [animalFilter, setAnimalFilter] = useState<AnimalFilter>('all')
+  const [animalFilters, setAnimalFilters] = useState<AnimalType[]>([])
+  const [serviceFilters, setServiceFilters] = useState<ClinicService[]>([])
   const [recommendedOnly, setRecommendedOnly] = useState(false)
   const [mode, setMode] = useState<Mode>('search')
   const [editing, setEditing] = useState<Clinic | null>(null)
   const [apiOpen, setApiOpen] = useState(false)
+  const listRef = useRef<HTMLUListElement>(null)
 
   const visible = useMemo(() => {
     return ranked.filter((c) => {
       if (filter !== 'all' && c.category !== filter) return false
       if (
-        animalFilter !== 'all' &&
-        !(c.animals ?? []).includes(animalFilter)
+        animalFilters.length > 0 &&
+        !animalFilters.every((a) => (c.animals ?? []).includes(a))
+      ) {
+        return false
+      }
+      if (
+        serviceFilters.length > 0 &&
+        !serviceFilters.every((s) => (c.services ?? []).includes(s))
       ) {
         return false
       }
       if (recommendedOnly && !c.recommended) return false
       return true
     })
-  }, [ranked, filter, animalFilter, recommendedOnly])
+  }, [ranked, filter, animalFilters, serviceFilters, recommendedOnly])
+
+  useEffect(() => {
+    onVisibleChange(visible)
+  }, [visible, onVisibleChange])
+
+  useEffect(() => {
+    if (!selectedId || mode === 'form') return
+    if (mode !== 'search') {
+      setMode('search')
+      setEditing(null)
+      return
+    }
+    const el = listRef.current?.querySelector(
+      `[data-clinic-id="${selectedId}"]`,
+    )
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [selectedId, mode, visible])
+
+  function toggleAnimalFilter(animal: AnimalType) {
+    setAnimalFilters((prev) =>
+      prev.includes(animal)
+        ? prev.filter((a) => a !== animal)
+        : [...prev, animal],
+    )
+  }
+
+  function toggleServiceFilter(service: ClinicService) {
+    setServiceFilters((prev) =>
+      prev.includes(service)
+        ? prev.filter((s) => s !== service)
+        : [...prev, service],
+    )
+  }
 
   function openCreate() {
     setEditing(null)
@@ -318,50 +371,77 @@ export function Sidebar({
             </div>
           )}
 
-          <div className="filters">
-            {(
-              [
-                ['all', 'Toutes'],
-                ['urgence', 'Urgences'],
-                ['veterinaire', 'Vétérinaires'],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                data-active={filter === value}
-                onClick={() => setFilter(value)}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="filters-block">
+            <p className="filters-block__label">Catégorie</p>
+            <div className="filters">
+              {(
+                [
+                  ['all', 'Toutes'],
+                  ['urgence', 'Urgences'],
+                  ['veterinaire', 'Vétérinaires'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  data-active={filter === value}
+                  onClick={() => setFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="filters filters--animals">
-            <button
-              type="button"
-              data-active={animalFilter === 'all'}
-              onClick={() => setAnimalFilter('all')}
-            >
-              Tous animaux
-            </button>
-            {ANIMAL_TYPES.map((animal) => (
+          <div className="filters-block">
+            <p className="filters-block__label">
+              Animaux
+              {animalFilters.length > 0
+                ? ` (ET · ${animalFilters.length})`
+                : ' (tous)'}
+            </p>
+            <div className="filters filters--animals">
               <button
-                key={animal}
                 type="button"
-                data-active={animalFilter === animal}
-                onClick={() => setAnimalFilter(animal)}
+                data-active={animalFilters.length === 0}
+                onClick={() => setAnimalFilters([])}
               >
-                {ANIMAL_LABELS[animal]}
+                Tous
               </button>
-            ))}
-            <button
-              type="button"
-              data-active={recommendedOnly}
-              onClick={() => setRecommendedOnly((v) => !v)}
-            >
-              Recommandées
-            </button>
+              {ANIMAL_TYPES.map((animal) => (
+                <button
+                  key={animal}
+                  type="button"
+                  data-active={animalFilters.includes(animal)}
+                  onClick={() => toggleAnimalFilter(animal)}
+                >
+                  {ANIMAL_LABELS[animal]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="filters-block">
+            <p className="filters-block__label">Services</p>
+            <div className="filters">
+              {CLINIC_SERVICES.map((service) => (
+                <button
+                  key={service}
+                  type="button"
+                  data-active={serviceFilters.includes(service)}
+                  onClick={() => toggleServiceFilter(service)}
+                >
+                  {SERVICE_LABELS[service]}
+                </button>
+              ))}
+              <button
+                type="button"
+                data-active={recommendedOnly}
+                onClick={() => setRecommendedOnly((v) => !v)}
+              >
+                Recommandées
+              </button>
+            </div>
           </div>
 
           <div className="panel__header">
@@ -379,9 +459,9 @@ export function Sidebar({
           ) : visible.length === 0 ? (
             <p className="empty">Aucune clinique dans ce filtre.</p>
           ) : (
-            <ul className="clinic-list">
+            <ul className="clinic-list" ref={listRef}>
               {visible.map((clinic) => (
-                <li key={clinic.id}>
+                <li key={clinic.id} data-clinic-id={clinic.id}>
                   <button
                     type="button"
                     className={`clinic-card clinic-card--button ${
@@ -404,9 +484,28 @@ export function Sidebar({
                     <strong>{clinic.name}</strong>
                     <ClinicTags clinic={clinic} />
                     <p>{clinic.address}</p>
-                    {clinic.phone && <p className="muted">{clinic.phone}</p>}
-                    {clinic.email && <p className="muted">{clinic.email}</p>}
+                    {clinic.phone && (
+                      <p className="muted">
+                        <a
+                          href={`tel:${clinic.phone.replace(/[^\d+]/g, '')}`}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {clinic.phone}
+                        </a>
+                      </p>
+                    )}
+                    {clinic.email && (
+                      <p className="muted">
+                        <a
+                          href={`mailto:${clinic.email}`}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {clinic.email}
+                        </a>
+                      </p>
+                    )}
                     {clinic.notes && <p className="notes">{clinic.notes}</p>}
+                    <ClinicCardActions clinic={clinic} client={client} />
                   </button>
                 </li>
               ))}

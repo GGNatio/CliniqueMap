@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { MapView } from './components/MapView'
 import { Sidebar } from './components/Sidebar'
 import { useClinics } from './hooks/useClinics'
@@ -42,6 +42,12 @@ export default function App() {
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [durationsMin, setDurationsMin] = useState<Record<string, number>>({})
+  const [visibleClinics, setVisibleClinics] = useState<ClinicWithDistance[]>(
+    [],
+  )
+  const handleVisibleChange = useCallback((next: ClinicWithDistance[]) => {
+    setVisibleClinics(next)
+  }, [])
 
   useEffect(() => {
     if (!client || clinics.length === 0) {
@@ -155,6 +161,7 @@ export default function App() {
           setSelectedId(null)
         }}
         onSelect={setSelectedId}
+        onVisibleChange={handleVisibleChange}
         onAdd={addClinic}
         onUpdate={updateClinic}
         onRemove={removeClinic}
@@ -185,7 +192,7 @@ export default function App() {
       <main className="app__map">
         <MapView
           client={client}
-          clinics={ranked}
+          clinics={visibleClinics.length ? visibleClinics : ranked}
           selectedId={selectedId}
           onSelect={setSelectedId}
         />
